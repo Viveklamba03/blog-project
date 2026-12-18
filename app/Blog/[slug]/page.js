@@ -2,6 +2,7 @@
 
 import { getBlogBySlug, getBlogs } from "@/lib/api";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import {
   organizationId,
@@ -241,9 +242,9 @@ export default async function BlogDetailPage({ params }) {
         .article-standfirst { font-size: 18px; color: #4b5563; line-height: 1.65; border-left: 4px solid #16a34a; padding-left: 16px; margin-bottom: 20px; font-style: italic; }
         .meta-bar { display: flex; gap: 20px; align-items: center; padding: 14px 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; margin-bottom: 32px; flex-wrap: wrap; }
         .meta-author { display: flex; gap: 10px; align-items: center; }
-        .meta-avatar { width: 36px; height: 36px; border-radius: 50%; background: #166534; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+        .meta-avatar { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; overflow: hidden; flex-shrink: 0; }
+        .meta-avatar-image { width: 100%; height: 100%; object-fit: contain; }
         .meta-name { font-size: 13px; font-weight: 700; color: #1f2937; }
-        .meta-info { font-size: 12px; color: #9ca3af; }
         .meta-stat { font-size: 12px; color: #9ca3af; }
         .article-body h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 900; color: #0f1a10; margin: 32px 0 12px; border-bottom: 2px solid #dcfce7; padding-bottom: 8px; }
         .article-body h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 700; color: #1f2937; margin: 24px 0 10px; }
@@ -314,10 +315,17 @@ export default async function BlogDetailPage({ params }) {
 
             <div className="meta-bar">
               <div className="meta-author">
-                <div className="meta-avatar">{blog.author.charAt(0).toUpperCase()}</div>
+                <div className="meta-avatar">
+                  <Image
+                    src="/Sports%20Blog%20Brand%20Logo%20(4).png"
+                    alt="SportsJira"
+                    width={36}
+                    height={36}
+                    className="meta-avatar-image"
+                  />
+                </div>
                 <div>
                   <div className="meta-name">{blog.author}</div>
-                  <div className="meta-info">Cricket Chronicles</div>
                 </div>
               </div>
               <span className="meta-stat">📅 {new Date(blog.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</span>
