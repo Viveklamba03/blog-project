@@ -73,6 +73,9 @@ function backendPath(path, method) {
       return `/categories/admin/${encodeURIComponent(id)}`;
     }
   }
+  if (resource === "contacts" && method === "GET" && id === "admin") {
+    return "/contacts/admin";
+  }
   return null;
 }
 

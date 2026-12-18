@@ -139,12 +139,14 @@ export default function RootLayout({ children }) {
               </div>
 
               {/* Navigation */}
-              <div className="flex gap-6 text-sm font-semibold text-gray-600">
+              <nav aria-label="Footer navigation" className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-semibold text-gray-600">
                 <Link href="/" className="hover:text-green-700">Home</Link>
-                <Link href="/?category=News" className="hover:text-green-700">News</Link>
-                <Link href="/?category=Match%20Analysis" className="hover:text-green-700">Analysis</Link>
-                <Link href="/?category=Opinion" className="hover:text-green-700">Opinion</Link>
-              </div>
+                <Link href="/?category=Cricket" className="hover:text-green-700">Cricket</Link>
+                <Link href="/about-us" className="hover:text-green-700">About us</Link>
+                <Link href="/contact" className="hover:text-green-700">Contact us</Link>
+                <Link href="/terms" className="hover:text-green-700">Terms</Link>
+                <Link href="/privacy-policy" className="hover:text-green-700">Privacy</Link>
+              </nav>
 
             </div>
 

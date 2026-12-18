@@ -1,6 +1,6 @@
 // app/page.js
 
-import { getBlogs, getCategories } from "@/lib/api";
+import { getBlogs } from "@/lib/api";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BlogPagination from "@/Components/BlogPagination";
@@ -43,13 +43,7 @@ export async function generateMetadata({ searchParams }) {
   };
 }
 
-const categoryColors = {
-  "Match Analysis": { bg: "#dcfce7", text: "#15803d", border: "#16a34a" },
-  "News":           { bg: "#dbeafe", text: "#1d4ed8", border: "#2563eb" },
-  "Player Spotlight": { bg: "#fef9c3", text: "#a16207", border: "#ca8a04" },
-  "Series Preview": { bg: "#ede9fe", text: "#7c3aed", border: "#7c3aed" },
-  "Opinion":        { bg: "#fee2e2", text: "#b91c1c", border: "#dc2626" },
-};
+const homepageCategories = ["Football", "Cricket", "Badminton"];
 
 function timeAgo(dateStr) {
   const diff = Date.now() - new Date(dateStr).getTime();
@@ -69,7 +63,6 @@ export default async function BlogPage({ searchParams }) {
   if (requestedPage < 1) redirect("/");
 
   let blogs = [];
-  let categories = [];
   let totalPages = 1;
   let total = 0;
   let blogLoadFailed = false;
@@ -92,13 +85,6 @@ export default async function BlogPage({ searchParams }) {
     }
     notFound();
   }
-  try {
-    const result = await getCategories();
-    categories = result.data || [];
-  } catch (err) {
-    console.error("Failed to fetch categories:", err.message);
-  }
-
   const featured = blogs[0] || null;
   const rest = blogs.slice(1);
   const listingQuery = new URLSearchParams();
@@ -151,8 +137,7 @@ export default async function BlogPage({ searchParams }) {
           margin: 0 auto;
           padding: 28px 20px;
           display: grid;
-          grid-template-columns: 1fr 300px;
-          gap: 40px;
+          grid-template-columns: 1fr;
         }
 
         @media (max-width: 900px) {
@@ -254,8 +239,15 @@ export default async function BlogPage({ searchParams }) {
             <h1 className="page-title">Latest Sports News &amp; Cricket Analysis</h1>
             <nav aria-label="Article categories" className="mb-7 flex flex-wrap gap-2">
               <Link href="/" className="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-emerald-700 hover:text-emerald-800">All stories</Link>
-              {categories.filter((item) => !item.parent).map((item) => (
-                <Link key={item._id} href={`/category/${item.slug}`} className="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-emerald-700 hover:text-emerald-800">{item.name}</Link>
+              {homepageCategories.map((name) => (
+                <Link
+                  key={name}
+                  href={`/?category=${encodeURIComponent(name)}`}
+                  className="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-emerald-700 hover:text-emerald-800"
+                  aria-current={category.toLowerCase() === name.toLowerCase() ? "page" : undefined}
+                >
+                  {name}
+                </Link>
               ))}
             </nav>
             {blogs.length === 0 ? (

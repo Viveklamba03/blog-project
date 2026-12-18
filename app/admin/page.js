@@ -353,6 +353,7 @@ export default function AdminPage() {
           <p className="mt-2 text-slate-600">Publish, organize, and optimize your cricket coverage.</p>
         </div>
         <div className="flex items-center gap-4">
+          <Link href="/admin/contacts" className="text-sm font-semibold text-emerald-800 hover:text-emerald-950">Contact submissions</Link>
           <Link href="/" className="text-sm font-semibold text-emerald-800 hover:text-emerald-950">View website →</Link>
           <button onClick={handleLogout} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-white">Sign out</button>
         </div>

@@ -3,30 +3,39 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { getCategories } from "@/lib/api";
+
+const menuLinks = [
+  { label: "Home", href: "/" },
+  { label: "Cricket", href: "/?category=Cricket" },
+  { label: "About us", href: "/about-us" },
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy-policy" },
+  { label: "Contact us", href: "/contact" },
+];
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    getCategories()
-      .then((result) => setCategories((result.data || []).filter((category) => !category.parent)))
-      .catch((error) => console.error("Failed to load navigation categories:", error.message));
-  }, []);
+    if (!menuOpen) return undefined;
 
-  const navLinks = [
-    { label: "Home", href: "/" },
-    ...categories.map((category) => ({ label: category.name, href: `/category/${category.slug}` })),
-  ];
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
 
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
         .sb-header {
-          font-family: 'Inter', sans-serif;
+          font-family: Arial, sans-serif;
           background: #ffffff;
           border-bottom: 1px solid #e5e7eb;
           position: sticky;
@@ -42,7 +51,7 @@ const Header = () => {
           padding: 0 32px;
           max-width: 1200px;
           margin: 0 auto;
-          height: 64px;
+          height: 68px;
         }
 
         .sb-logo {
@@ -65,113 +74,107 @@ const Header = () => {
           color: #111827;
         }
 
-        .sb-logo-name span {
-          color: #1d4ed8;
+        .sb-logo-name span { color: #1d4ed8; }
+
+        .sb-menu-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 12px;
+          color: #111827;
+          background: transparent;
+          border: 1px solid #d1d5db;
+          border-radius: 999px;
+          font: inherit;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
         }
 
-        .sb-nav {
+        .sb-menu-button:hover,
+        .sb-menu-button:focus-visible { border-color: #166534; color: #166534; }
+
+        .sb-menu-icon { display: grid; gap: 4px; }
+        .sb-menu-icon span { display: block; width: 18px; height: 2px; background: currentColor; }
+
+        .sb-menu-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 110;
+          display: flex;
+          justify-content: flex-end;
+          background: rgba(15, 23, 42, .58);
+          backdrop-filter: blur(3px);
+        }
+
+        .sb-menu-panel {
+          box-sizing: border-box;
+          width: min(460px, 100%);
+          height: 100%;
+          padding: 30px clamp(24px, 6vw, 56px);
+          overflow-y: auto;
+          background: #fff;
+          box-shadow: -18px 0 48px rgba(15, 23, 42, .16);
+          animation: sb-menu-in .2s ease-out;
+        }
+
+        @keyframes sb-menu-in {
+          from { transform: translateX(24px); opacity: .7; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+
+        .sb-menu-top {
           display: flex;
           align-items: center;
-          gap: 2px;
+          justify-content: space-between;
+          padding-bottom: 28px;
+          border-bottom: 1px solid #e5e7eb;
         }
 
-        .sb-nav a {
-          font-size: 14px;
-          font-weight: 500;
-          color: #6b7280;
-          text-decoration: none;
-          padding: 8px 14px;
-          border-radius: 6px;
-          transition: color 0.15s, background 0.15s;
-        }
-
-        .sb-nav a:hover {
-          color: #1d4ed8;
-          background: #eff6ff;
-        }
-
-        .sb-hamburger {
-          display: none;
-          flex-direction: column;
-          gap: 5px;
-          cursor: pointer;
-          padding: 6px;
-          background: none;
-          border: none;
-        }
-
-        .sb-hamburger span {
-          width: 22px;
-          height: 2px;
-          background: #6b7280;
-          border-radius: 2px;
-          transition: transform 0.3s, opacity 0.3s;
-          display: block;
-        }
-
-        .sb-hamburger.open span:nth-child(1) {
-          transform: translateY(7px) rotate(45deg);
-          background: #1d4ed8;
-        }
-
-        .sb-hamburger.open span:nth-child(2) {
-          opacity: 0;
-        }
-
-        .sb-hamburger.open span:nth-child(3) {
-          transform: translateY(-7px) rotate(-45deg);
-          background: #1d4ed8;
-        }
-
-        .sb-mobile-menu {
-          display: none;
-          flex-direction: column;
+        .sb-menu-heading { margin: 0; color: #111827; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+        .sb-menu-close {
+          width: 42px;
+          height: 42px;
+          border: 1px solid #d1d5db;
+          border-radius: 50%;
           background: #fff;
-          border-top: 1px solid #f3f4f6;
-          padding: 8px 24px 20px;
+          color: #111827;
+          font-size: 24px;
+          line-height: 1;
+          cursor: pointer;
         }
 
-        .sb-mobile-menu a {
-          font-size: 15px;
-          font-weight: 500;
-          color: #374151;
+        .sb-menu-links { display: grid; padding-top: 16px; }
+        .sb-menu-links a {
+          padding: 15px 0;
+          border-bottom: 1px solid #f1f5f9;
+          color: #1f2937;
+          font-size: clamp(20px, 5vw, 27px);
+          font-weight: 600;
           text-decoration: none;
-          padding: 12px 0;
-          border-bottom: 1px solid #f3f4f6;
+          transition: color .15s, padding-left .15s;
+        }
+        .sb-menu-links a:hover,
+        .sb-menu-links a:focus-visible { padding-left: 6px; color: #166534; }
+
+        .sb-menu-caption { margin: 28px 0 0; color: #64748b; font-size: 13px; line-height: 1.6; }
+
+        @media (max-width: 600px) {
+          .sb-main-row { height: 62px; padding: 0 16px; }
+          .sb-logo-image { width: 38px; height: 38px; }
+          .sb-logo-name { font-size: 18px; }
+          .sb-menu-panel { padding-top: 22px; }
         }
 
-        .sb-mobile-menu a:hover {
-          color: #1d4ed8;
-        }
-
-        .sb-mobile-menu a:last-child {
-          border-bottom: none;
-        }
-
-        @media (max-width: 768px) {
-          .sb-nav {
-            display: none;
-          }
-
-          .sb-hamburger {
-            display: flex;
-          }
-
-          .sb-mobile-menu {
-            display: flex;
-          }
-
-          .sb-main-row {
-            padding: 0 20px;
-          }
+        @media (prefers-reduced-motion: reduce) {
+          .sb-menu-panel { animation: none; }
+          .sb-menu-links a { transition: none; }
         }
       `}</style>
 
       <header className="sb-header">
         <div className="sb-main-row">
-
-          {/* Logo */}
-          <Link href="/" className="sb-logo">
+          <Link href="/" className="sb-logo" aria-label="SportsJira home">
             <Image
               src="/Sports%20Blog%20Brand%20Logo%20(4).png"
               alt=""
@@ -185,43 +188,51 @@ const Header = () => {
             </span>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="sb-nav" role="navigation">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href}>
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Mobile hamburger */}
           <button
-            className={`sb-hamburger ${menuOpen ? "open" : ""}`}
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle navigation menu"
+            className="sb-menu-button"
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open navigation menu"
+            aria-haspopup="dialog"
             aria-expanded={menuOpen}
           >
-            <span />
-            <span />
-            <span />
+            <span className="sb-menu-icon" aria-hidden="true"><span /><span /><span /></span>
+            Menu
           </button>
         </div>
-
-        {/* Mobile menu */}
-        {menuOpen && (
-          <div className="sb-mobile-menu">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        )}
       </header>
+
+      {menuOpen && (
+        <div
+          className="sb-menu-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setMenuOpen(false);
+          }}
+        >
+          <nav className="sb-menu-panel" aria-label="Main navigation" role="dialog" aria-modal="true" aria-labelledby="sb-menu-heading">
+            <div className="sb-menu-top">
+              <p className="sb-menu-heading" id="sb-menu-heading">Explore SportsJira</p>
+              <button
+                type="button"
+                className="sb-menu-close"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+                autoFocus
+              >
+                ×
+              </button>
+            </div>
+            <div className="sb-menu-links">
+              {menuLinks.map((link) => (
+                <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+            <p className="sb-menu-caption">Sports news, cricket coverage, and match analysis from SportsJira.</p>
+          </nav>
+        </div>
+      )}
     </>
   );
 };

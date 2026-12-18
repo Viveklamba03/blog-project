@@ -16,6 +16,16 @@ export default async function sitemap() {
       changeFrequency: "daily",
       priority: 1,
     },
+    ...[
+      ["/about-us", 0.4],
+      ["/contact", 0.4],
+      ["/privacy-policy", 0.4],
+      ["/terms", 0.3],
+    ].map(([path, priority]) => ({
+      url: `${siteUrl}${path}`,
+      changeFrequency: "yearly",
+      priority,
+    })),
   ];
 
   try {
