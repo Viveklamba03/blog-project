@@ -17,10 +17,7 @@ export default function PrivacyPolicyPage() {
           title: "Information and site operation",
           paragraphs: [
             "You can read public articles without creating an account. Like most websites, our hosting and security services may process technical information such as browser and device details, IP address, requested pages, and server logs to deliver the site, protect it, and diagnose errors.",
-            "SportsJira uses Vercel Analytics and Speed Insights to understand website traffic and performance. These services may process usage and technical data under Vercel's privacy practices.",
-          ],
-          links: [
-            { href: "https://vercel.com/legal/privacy-policy", label: "Vercel Privacy Policy" },
+            "SportsJira may use privacy-conscious analytics and performance tools to understand website traffic and improve site performance. Any enabled provider may process usage and technical data under its privacy practices.",
           ],
         },
         {
