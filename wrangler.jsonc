@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "blog-project-cloudflare-test",
+  "name": "blog-project",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-21",
   "compatibility_flags": ["nodejs_compat"],
@@ -11,7 +11,7 @@
   "services": [
     {
       "binding": "WORKER_SELF_REFERENCE",
-      "service": "blog-project-cloudflare-test"
+      "service": "blog-project"
     }
   ],
   "images": {
