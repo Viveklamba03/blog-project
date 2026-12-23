@@ -1,7 +1,12 @@
 import Link from "next/link";
 
 function getPageHref(basePath, page) {
-  return page === 1 ? basePath : `${basePath}?page=${page}`;
+  const [path, query = ""] = basePath.split("?");
+  const params = new URLSearchParams(query);
+  if (page > 1) params.set("page", String(page));
+  else params.delete("page");
+  const search = params.toString();
+  return search ? `${path}?${search}` : path;
 }
 
 export default function BlogPagination({ basePath, currentPage, totalPages }) {
