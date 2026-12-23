@@ -5,6 +5,9 @@
   "compatibility_date": "2026-12-21",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
+    "ADMIN_API_TOKEN": "admin123",
+    "ADMIN_PASSWORD": "Vivek@2345",
+    "ADMIN_SESSION_SECRET": "admin123",
     "NEXT_PUBLIC_API_URL": "https://sportsjira.org/api"
   },
   "assets": {
