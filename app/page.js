@@ -177,11 +177,11 @@ export default async function HomePage({ searchParams }) {
                 {formatEditionDate()} · {category ? category.toUpperCase() : "EDITORIAL EDITION"}
               </span>
               <h1 className="text-balance font-headline text-headline-lg-mobile text-on-surface md:text-headline-lg">
-                {category ? `${category} News & Analysis` : "Latest Sports News & Cricket Analysis"}
+                {category ? `${category} News & Analysis` : "Latest Sports News & Analysis"}
               </h1>
             </div>
             <p className="max-w-sm text-body-sm text-on-surface-variant">
-              In-depth match reports, IPL auction intelligence, and European football coverage from the SportsJira desk.
+              Get the latest  news, match updates, schedules, and results for cricket, football, and more.
             </p>
           </div>
 
