@@ -1,25 +1,44 @@
 // app/page.js
 
-import { getBlogs } from "@/lib/api";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { getBlogs } from "@/lib/api";
 import BlogPagination from "@/Components/BlogPagination";
+import NewsletterCard from "@/Components/NewsletterCard";
+import {
+  DispatchItem,
+  EmptyState,
+  LeadStory,
+  MostRead,
+  PickItem,
+  RailHeader,
+  SectionHeader,
+  StoryCard,
+} from "@/Components/Stories";
+import { formatEditionDate } from "@/lib/format";
 import { serializeJsonLd, siteUrl, websiteId } from "@/lib/site";
+
+const PAGE_SIZE = 15;
+const ANALYSIS_CATEGORY = "Match Analysis";
+const homepageCategories = ["Cricket", "Football", "Badminton"];
+
+function listingTitle(category, page) {
+  const base = category ? `${category} News & Analysis` : "Latest Sports News & Match Analysis";
+  return page > 1 ? `${base} – Page ${page}` : base;
+}
+
+const description =
+  "Stay up to date with sports news, cricket coverage, match analysis, series previews and player insights from SportsJira.";
 
 export async function generateMetadata({ searchParams }) {
   const params = await searchParams;
-  const requestedPage = Number.parseInt(params?.page, 10) || 1;
-  const page = Math.max(1, requestedPage);
+  const page = Math.max(1, Number.parseInt(params?.page, 10) || 1);
   const category = params?.category?.trim();
   const query = new URLSearchParams();
   if (category) query.set("category", category);
   if (page > 1) query.set("page", String(page));
   const canonical = `${siteUrl}/${query.size ? `?${query}` : ""}`;
-  const title = category
-    ? `${category} Cricket News${page > 1 ? ` – Page ${page}` : ""}`
-    : `Latest Sports News & Match Analysis${page > 1 ? ` – Page ${page}` : ""}`;
-  const description =
-    "Stay up to date with sports news, cricket coverage, match analysis, series previews and player insights from SportsJira.";
+  const title = listingTitle(category, page);
 
   return {
     title,
@@ -34,33 +53,32 @@ export async function generateMetadata({ searchParams }) {
       url: canonical,
       images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "SportsJira sports news" }],
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/opengraph-image"],
-    },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
   };
 }
 
-const homepageCategories = ["Football", "Cricket", "Badminton"];
-
-function timeAgo(dateStr) {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
+async function safeBlogs(options) {
+  try {
+    const result = await getBlogs(options);
+    return result.data || [];
+  } catch (error) {
+    console.error("Failed to fetch supporting blogs:", error.message);
+    return [];
+  }
 }
 
-export default async function BlogPage({ searchParams }) {
+export default async function HomePage({ searchParams }) {
   const params = await searchParams;
-  const category = params?.category || "";
+  const category = params?.category?.trim() || "";
   const requestedPage = Number.parseInt(params?.page, 10) || 1;
   const page = Math.max(1, requestedPage);
   if (requestedPage < 1) redirect("/");
+
+  const isFrontPage = page === 1 && !category;
+
+  const feedRequest = getBlogs({ category, page, limit: PAGE_SIZE });
+  const popularRequest = safeBlogs({ category, sort: "popular", limit: 3 });
+  const analysisRequest = isFrontPage ? safeBlogs({ category: ANALYSIS_CATEGORY, limit: 6 }) : Promise.resolve([]);
 
   let blogs = [];
   let totalPages = 1;
@@ -68,7 +86,7 @@ export default async function BlogPage({ searchParams }) {
   let blogLoadFailed = false;
 
   try {
-    const result = await getBlogs({ category, page, limit: 15 });
+    const result = await feedRequest;
     blogs = result.data || [];
     totalPages = Math.max(1, Number(result.totalPages) || 1);
     total = result.total || 0;
@@ -76,6 +94,7 @@ export default async function BlogPage({ searchParams }) {
     blogLoadFailed = true;
     console.error("Failed to fetch blogs:", err.message);
   }
+
   if (!blogLoadFailed && page > totalPages) {
     if (total > 0) {
       const query = new URLSearchParams();
@@ -85,8 +104,29 @@ export default async function BlogPage({ searchParams }) {
     }
     notFound();
   }
-  const featured = blogs[0] || null;
-  const rest = blogs.slice(1);
+
+  const [popular, analysisPool] = await Promise.all([popularRequest, analysisRequest]);
+
+  // Front page slots: lead story, four editor's picks, an analysis grid, then the dispatch feed.
+  let lead = null;
+  let picks = [];
+  let gridStories = [];
+  let dispatches = blogs;
+  let gridIsAnalysis = false;
+
+  if (isFrontPage && blogs.length) {
+    lead = blogs[0];
+    picks = blogs.slice(1, 5);
+    dispatches = blogs.slice(5);
+    const shown = new Set(blogs.map((blog) => blog.slug));
+    gridStories = analysisPool.filter((blog) => !shown.has(blog.slug)).slice(0, 3);
+    gridIsAnalysis = gridStories.length > 0;
+    if (!gridIsAnalysis) {
+      gridStories = dispatches.slice(0, 3);
+      dispatches = dispatches.slice(3);
+    }
+  }
+
   const listingQuery = new URLSearchParams();
   if (category) listingQuery.set("category", category);
   if (page > 1) listingQuery.set("page", String(page));
@@ -96,11 +136,8 @@ export default async function BlogPage({ searchParams }) {
     "@type": "CollectionPage",
     "@id": `${listingUrl}#webpage`,
     url: listingUrl,
-    name: category
-      ? `${category} Cricket News${page > 1 ? ` – Page ${page}` : ""}`
-      : `Latest Sports News & Match Analysis${page > 1 ? ` – Page ${page}` : ""}`,
-    description:
-      "Stay up to date with sports news, cricket coverage, match analysis, series previews and player insights from SportsJira.",
+    name: listingTitle(category, page),
+    description,
     isPartOf: { "@id": websiteId },
     mainEntity: {
       "@type": "ItemList",
@@ -111,182 +148,129 @@ export default async function BlogPage({ searchParams }) {
         const url = `${siteUrl}/Blog/${encodeURIComponent(blog.slug)}`;
         return {
           "@type": "ListItem",
-          position: (page - 1) * 15 + index + 1,
-          item: {
-            "@type": "BlogPosting",
-            "@id": `${url}#article`,
-            url,
-            name: blog.title,
-          },
+          position: (page - 1) * PAGE_SIZE + index + 1,
+          item: { "@type": "BlogPosting", "@id": `${url}#article`, url, name: blog.title },
         };
       }),
     },
   };
 
+  const activeCategory = category.toLowerCase();
+  const chipBase =
+    "inline-flex items-center rounded-full px-gutter-md py-gutter-xs text-label-md transition-colors duration-150 ease-state-change";
+  const chipIdle =
+    "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface";
+  const chipActive = "border border-on-surface bg-on-surface text-surface";
+
+  const basePath = category ? `/?category=${encodeURIComponent(category)}` : "/";
+
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(listingStructuredData) }}
-      />
-      <style>{`
-        .news-page { font-family: Georgia, serif; background: #fff; min-height: 100vh; }
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(listingStructuredData) }} />
 
-        .news-layout {
-          max-width: 1100px;
-          margin: 0 auto;
-          padding: 28px 20px;
-          display: grid;
-          grid-template-columns: 1fr;
-        }
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-section px-gutter-md py-gutter-xl sm:px-gutter-lg lg:px-page-margin">
+        {/* Masthead & category filter */}
+        <section className="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <div className="flex flex-col justify-between gap-gutter-md md:flex-row md:items-end">
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="eyebrow uppercase text-secondary">
+                {formatEditionDate()} · {category ? category.toUpperCase() : "EDITORIAL EDITION"}
+              </span>
+              <h1 className="text-balance font-headline text-headline-lg-mobile text-on-surface md:text-headline-lg">
+                {category ? `${category} News & Analysis` : "Latest Sports News & Cricket Analysis"}
+              </h1>
+            </div>
+            <p className="max-w-sm text-body-sm text-on-surface-variant">
+              In-depth match reports, IPL auction intelligence, and European football coverage from the SportsJira desk.
+            </p>
+          </div>
 
-        @media (max-width: 900px) {
-          .news-layout { grid-template-columns: 1fr; }
-          .news-sidebar { display: none; }
-        }
-
-        .section-head {
-          font-size: 13px;
-          font-weight: 700;
-          text-transform: uppercase;
-          color: #9ca3af;
-          border-bottom: 1px solid #e5e7eb;
-          padding-bottom: 10px;
-          margin-bottom: 20px;
-        }
-
-        .page-title {
-          font-size: clamp(26px, 4vw, 36px);
-          line-height: 1.2;
-          margin: 0 0 24px;
-          color: #111827;
-        }
-
-        .hero-card {
-          background: #fff;
-          border-radius: 4px;
-          overflow: hidden;
-          border: 1px solid #e5e7eb;
-          text-decoration: none;
-          display: block;
-        }
-
-        .hero-img {
-          display: block;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-
-        .hero-img-frame {
-          width: 100%;
-          aspect-ratio: 16 / 9;
-          background: #f3f4f6;
-        }
-
-        .hero-body { padding: 20px; }
-
-        .hero-title {
-          font-size: 22px;
-          font-weight: bold;
-          margin-bottom: 10px;
-        }
-
-        .feed-item {
-          display: flex;
-          gap: 16px;
-          padding: 16px 0;
-          border-bottom: 1px solid #e9e7e2;
-          text-decoration: none;
-        }
-
-        .feed-thumb {
-          display: block;
-          width: 120px;
-          height: 67.5px;
-          aspect-ratio: 16 / 9;
-          object-fit: cover;
-          background: #f3f4f6;
-          flex-shrink: 0;
-          align-self: flex-start;
-        }
-
-        .feed-title {
-          font-size: 16px;
-          font-weight: 600;
-        }
-
-        .pagination {
-          display: flex;
-          gap: 6px;
-          justify-content: center;
-          margin-top: 32px;
-        }
-
-        .page-btn {
-          padding: 8px 12px;
-          border: 1px solid #ccc;
-          text-decoration: none;
-        }
-      `}</style>
-
-      <div className="news-page">
-
-        <div className="news-layout">
-
-          {/* Left */}
-          <div>
-            <h1 className="page-title">Latest Sports News &amp; Cricket Analysis</h1>
-            <nav aria-label="Article categories" className="mb-7 flex flex-wrap gap-2">
-              <Link href="/" className="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-emerald-700 hover:text-emerald-800">All stories</Link>
-              {homepageCategories.map((name) => (
+          <nav aria-label="Filter stories by sport" className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+            <Link href="/" aria-current={!category ? "page" : undefined} className={`${chipBase} ${!category ? chipActive : chipIdle}`}>
+              All stories
+            </Link>
+            {homepageCategories.map((name) => {
+              const active = activeCategory === name.toLowerCase();
+              return (
                 <Link
                   key={name}
                   href={`/?category=${encodeURIComponent(name)}`}
-                  className="rounded-full border border-gray-300 px-3 py-1.5 text-sm font-semibold text-gray-700 hover:border-emerald-700 hover:text-emerald-800"
-                  aria-current={category.toLowerCase() === name.toLowerCase() ? "page" : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={`${chipBase} ${active ? chipActive : chipIdle}`}
                 >
                   {name}
                 </Link>
-              ))}
-            </nav>
-            {blogs.length === 0 ? (
-              <p>No articles found</p>
-            ) : (
-              <>
-                {featured && (
-                  <>
-                    <p className="section-head">Top Story</p>
-                    <Link href={`/Blog/${featured.slug}`} className="hero-card">
-                      {featured.coverImage && (
-                        <div className="hero-img-frame">
-                          <img src={featured.coverImage} alt={featured.coverImageAlt || featured.title} className="hero-img" />
-                        </div>
-                      )}
-                      <div className="hero-body">
-                        <div className="hero-title">{featured.title}</div>
-                        <p>{featured.excerpt}</p>
-                      </div>
-                    </Link>
-                  </>
-                )}
+              );
+            })}
+          </nav>
+        </section>
 
-                {rest.map((blog) => (
-                  <Link key={blog._id} href={`/Blog/${blog.slug}`} className="feed-item">
-                    {blog.coverImage && <img src={blog.coverImage} alt={blog.coverImageAlt || blog.title} className="feed-thumb" />}
-                    <div>
-                      <div className="feed-title">{blog.title}</div>
-                      <p>{blog.excerpt}</p>
+        {blogs.length === 0 ? (
+          <EmptyState title={blogLoadFailed ? "Stories are unavailable right now" : "No articles found"}>
+            {blogLoadFailed ? "Please refresh in a moment." : <Link href="/" className="text-primary hover:underline">See all stories</Link>}
+          </EmptyState>
+        ) : (
+          <>
+            {/* Lead story + Editor's picks */}
+            {lead && (
+              <section aria-label="Featured coverage" className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+                <div className="lg:col-span-8">
+                  <LeadStory blog={lead} />
+                </div>
+                {picks.length > 0 && (
+                  <aside className="flex flex-col gap-gutter-lg lg:col-span-4">
+                    <RailHeader title="EDITOR'S PICKS" aside="UPDATED TODAY" />
+                    <div className="flex flex-col divide-y divide-outline-variant overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest">
+                      {picks.map((blog, index) => (
+                        <PickItem key={blog._id || blog.slug} blog={blog} withImage={index === 0} withExcerpt={index === 1} />
+                      ))}
                     </div>
-                  </Link>
-                ))}
-
-                <BlogPagination basePath={category ? `/?category=${encodeURIComponent(category)}` : "/"} currentPage={page} totalPages={totalPages} />
-              </>
+                  </aside>
+                )}
+              </section>
             )}
-          </div>
 
-        </div>
+            {/* Analysis grid */}
+            {gridStories.length > 0 && (
+              <section aria-label="In-depth analysis" className="flex flex-col gap-gutter-lg">
+                <SectionHeader
+                  title={gridIsAnalysis ? "In-Depth Match Analysis" : "More Top Stories"}
+                  action={gridIsAnalysis ? { href: `/?category=${encodeURIComponent(ANALYSIS_CATEGORY)}`, label: "All Analysis" } : undefined}
+                />
+                <div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+                  {gridStories.map((blog) => (
+                    <StoryCard key={blog._id || blog.slug} blog={blog} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Latest dispatches + sidebar */}
+            <section aria-label="Latest dispatches" className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+              <div className="flex flex-col gap-gutter-lg lg:col-span-8">
+                <SectionHeader
+                  title={isFrontPage ? "Latest Dispatches" : category ? `${category} Stories` : "Latest Dispatches"}
+                  aside={`PAGE ${page} OF ${totalPages}`}
+                />
+                {dispatches.length > 0 ? (
+                  <div className="flex flex-col divide-y divide-outline-variant">
+                    {dispatches.map((blog) => (
+                      <DispatchItem key={blog._id || blog.slug} blog={blog} withImage={!isFrontPage} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-body-md text-on-surface-variant">More stories are on the next page.</p>
+                )}
+                <BlogPagination basePath={basePath} currentPage={page} totalPages={totalPages} />
+              </div>
+
+              <aside className="flex flex-col gap-gutter-xl lg:sticky lg:top-24 lg:col-span-4">
+                <NewsletterCard id="newsletter" source="homepage" />
+                <MostRead blogs={popular} title={category ? `MOST READ IN ${category.toUpperCase()}` : "MOST READ"} />
+              </aside>
+            </section>
+          </>
+        )}
       </div>
     </>
   );

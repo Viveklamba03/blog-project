@@ -2,8 +2,13 @@
 
 import { getBlogBySlug, getBlogs } from "@/lib/api";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
+import NewsletterCard from "@/Components/NewsletterCard";
+import ShareButton from "@/Components/ShareButton";
+import ViewTracker from "@/Components/ViewTracker";
+import { AuthorAvatar, RailHeader } from "@/Components/Stories";
+import { ArrowLeftIcon } from "@/Components/Icons";
+import { articleHref, metaLine, readTimeLabel } from "@/lib/format";
 import {
   organizationId,
   serializeJsonLd,
@@ -108,14 +113,6 @@ function renderContent(content) {
   return html.join("\n");
 }
 
-function timeAgo(dateStr) {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const days = Math.floor(diff / 86400000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return `${days} days ago`;
-}
-
 export default async function BlogDetailPage({ params }) {
   let blog = null;
   let related = [];
@@ -211,153 +208,153 @@ export default async function BlogDetailPage({ params }) {
           __html: serializeJsonLd(breadcrumbStructuredData),
         }}
       />
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:wght@400;600&display=swap');
-        .article-page { font-family: 'Source Serif 4', Georgia, serif; background: #f7f5f0; min-height: 100vh; }
-        .article-hero-frame {
-          width: 100%;
-          max-width: 900px;
-          aspect-ratio: 16 / 9;
-          background: #e5e7eb;
-        }
-        .article-hero { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .article-hero-placeholder {
-          width: 100%; height: 100%;
-          aspect-ratio: 16 / 9;
-          background: linear-gradient(135deg, #14532d 0%, #166534 100%);
-          display: flex; align-items: center; justify-content: center; font-size: 72px;
-        }
-        .article-wrap {
-          max-width: 1280px; margin: 0 auto; padding: 32px 20px;
-          display: grid; grid-template-columns: 1fr 280px; gap: 48px;
-        }
-        article > :not(.article-hero-frame) { max-width: 760px; }
-        @media (max-width: 860px) { .article-wrap { grid-template-columns: 1fr; } .article-sidebar { display: none; } }
-        .breadcrumb { font-size: 12px; color: #9ca3af; display: flex; gap: 6px; align-items: center; margin-bottom: 20px; flex-wrap: wrap; }
-        .breadcrumb a { color: #6b7280; text-decoration: none; }
-        .breadcrumb a:hover { color: #15803d; }
-        .breadcrumb-sep { color: #d1d5db; }
-        .cat-pill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; margin-bottom: 14px; }
-        .article-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(26px, 4vw, 38px); font-weight: 900; line-height: 1.2; color: #0f1a10; margin-bottom: 16px; }
-        .article-standfirst { font-size: 18px; color: #4b5563; line-height: 1.65; border-left: 4px solid #16a34a; padding-left: 16px; margin-bottom: 20px; font-style: italic; }
-        .meta-bar { display: flex; gap: 20px; align-items: center; padding: 14px 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; margin-bottom: 32px; flex-wrap: wrap; }
-        .meta-author { display: flex; gap: 10px; align-items: center; }
-        .meta-avatar { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid #e5e7eb; overflow: hidden; flex-shrink: 0; }
-        .meta-avatar-image { width: 100%; height: 100%; object-fit: contain; }
-        .meta-name { font-size: 13px; font-weight: 700; color: #1f2937; }
-        .meta-stat { font-size: 12px; color: #9ca3af; }
-        .article-body h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; font-weight: 900; color: #0f1a10; margin: 32px 0 12px; border-bottom: 2px solid #dcfce7; padding-bottom: 8px; }
-        .article-body h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 700; color: #1f2937; margin: 24px 0 10px; }
-        .article-body h4 { font-size: 16px; font-weight: 700; color: #1f2937; margin: 20px 0 8px; }
-        .article-body p { font-size: 17px; line-height: 1.8; color: #374151; margin-bottom: 16px; }
-        .article-body img { max-width: 100%; height: auto; border-radius: 8px; margin: 24px auto; }
-        .article-body ul { margin: 0 0 16px 20px; list-style: disc; }
-        .article-body li { font-size: 17px; line-height: 1.8; color: #374151; margin-bottom: 6px; }
-        .tags-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e7eb; }
-        .tag { font-size: 12px; background: #f3f4f6; color: #6b7280; padding: 4px 12px; border-radius: 20px; }
-        .related-card { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid #e9e7e2; text-decoration: none; }
-        .related-card:last-child { border-bottom: none; }
-        .related-card:hover .related-title { color: #15803d; }
-        .related-thumb { width: 72px; height: 52px; object-fit: cover; border-radius: 3px; flex-shrink: 0; }
-        .related-thumb-placeholder { width: 72px; height: 52px; background: #dcfce7; border-radius: 3px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-        .related-title { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; color: #1f2937; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
-        .back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #15803d; text-decoration: none; margin-bottom: 20px; }
-        .back-link:hover { text-decoration: underline; }
-        .section-head { font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9ca3af; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; margin-bottom: 16px; }
-        .section-head span { color: #16a34a; margin-right: 6px; }
-      `}</style>
+      <ViewTracker slug={blog.slug} />
+      <div className="mx-auto w-full max-w-7xl px-gutter-md py-gutter-xl sm:px-gutter-lg lg:px-page-margin">
+        {/* Breadcrumb & back navigation */}
+        <div className="mb-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-gutter-sm text-body-sm text-on-surface-variant">
+            <Link href="/" className="hover:text-on-surface">Home</Link>
+            {blog.category && categoryPath && (
+              <>
+                <span aria-hidden="true">›</span>
+                <Link href={categoryPath} className="hover:text-on-surface">{blog.category}</Link>
+              </>
+            )}
+            {blog.subcategory && (
+              <>
+                <span aria-hidden="true">›</span>
+                <Link href={subcategoryPath || categoryPath} className="hover:text-on-surface">{blog.subcategory}</Link>
+              </>
+            )}
+            <span aria-hidden="true">›</span>
+            <span aria-current="page" className="line-clamp-1 max-w-[40ch] text-on-surface">{blog.title}</span>
+          </nav>
+          <Link href="/" className="inline-flex items-center gap-gutter-xs text-label-lg text-secondary hover:underline">
+            <ArrowLeftIcon className="text-title-md" />
+            Back to all articles
+          </Link>
+        </div>
 
-      <div className="article-page">
-        <div className="article-wrap">
-          <article>
-            <div className="article-hero-frame">
-              {blog.coverImage ? (
-                <img src={blog.coverImage} alt={blog.coverImageAlt || blog.title} className="article-hero" />
-              ) : (
-                <div className="article-hero-placeholder">🏏</div>
-              )}
-            </div>
-
-            <nav className="breadcrumb">
-              <Link href="/">Home</Link>
-              {blog.category && categoryPath && (
-                <>
-                  <span className="breadcrumb-sep">›</span>
-                  <Link href={categoryPath}>{blog.category}</Link>
-                </>
-              )}
-              {blog.subcategory && (
-                <>
-                  <span className="breadcrumb-sep">›</span>
-                  <Link href={subcategoryPath || categoryPath}>{blog.subcategory}</Link>
-                </>
-              )}
-              <span className="breadcrumb-sep">›</span>
-              <span aria-current="page">{blog.title}</span>
-            </nav>
-
-            <Link href="/" className="back-link">← Back to all articles</Link>
-
-            {(() => {
-              const colors = {
-                "Match Analysis": { bg: "#dcfce7", color: "#15803d" },
-                "News":           { bg: "#dbeafe", color: "#1d4ed8" },
-                "Player Spotlight": { bg: "#fef9c3", color: "#a16207" },
-                "Series Preview": { bg: "#ede9fe", color: "#7c3aed" },
-                "Opinion":        { bg: "#fee2e2", color: "#b91c1c" },
-              };
-              const c = colors[blog.category] || { bg: "#f3f4f6", color: "#374151" };
-              return <span className="cat-pill" style={{ background: c.bg, color: c.color }}>{blog.category}</span>;
-            })()}
-
-            <h1 className="article-title">{blog.title}</h1>
-            <p className="article-standfirst">{blog.excerpt}</p>
-
-            <div className="meta-bar">
-              <div className="meta-author">
-                <div className="meta-avatar">
-                  <Image
-                    src="/Sports%20Blog%20Brand%20Logo%20(4).png"
-                    alt="SportsJira"
-                    width={36}
-                    height={36}
-                    className="meta-avatar-image"
-                  />
+        <div className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+          <article className="flex min-w-0 flex-col gap-gutter-xl lg:col-span-8">
+            <header className="flex flex-col gap-gutter-md">
+              {(blog.category || blog.subcategory) && (
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  {blog.category && (
+                    <Link
+                      href={categoryPath || "/"}
+                      className="inline-flex items-center rounded-full bg-secondary-container px-gutter-md py-gutter-xs text-label-md uppercase text-on-secondary-container"
+                    >
+                      {blog.category}
+                    </Link>
+                  )}
+                  {blog.subcategory && (
+                    <span className="eyebrow uppercase text-on-surface-variant">{blog.subcategory}</span>
+                  )}
                 </div>
-                <div>
-                  <div className="meta-name">{blog.author}</div>
+              )}
+
+              <h1 className="text-balance font-headline text-display-lg-mobile text-on-surface lg:text-display-lg">
+                {blog.title}
+              </h1>
+
+              {blog.excerpt && (
+                <p className="max-w-prose text-pretty text-body-lg text-on-surface-variant">{blog.excerpt}</p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-outline-variant pt-gutter-md">
+                <div className="flex items-center gap-gutter-sm">
+                  <AuthorAvatar name={blog.author} size="h-10 w-10" text="text-label-lg" />
+                  <div className="flex flex-col">
+                    <span className="text-label-lg text-on-surface">{blog.author}</span>
+                    <span className="eyebrow text-on-surface-variant">
+                      {publishedDate ? <time dateTime={publishedDate}>{metaLine(blog)}</time> : metaLine(blog)}
+                    </span>
+                  </div>
                 </div>
+                <ShareButton title={blog.title} url={articleUrl} />
               </div>
-              <span className="meta-stat">📅 {new Date(blog.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</span>
-              <span className="meta-stat">· {timeAgo(blog.createdAt)}</span>
-              <span className="meta-stat">· 👁 {blog.views} views</span>
-            </div>
+            </header>
 
-            <div className="article-body" dangerouslySetInnerHTML={{ __html: renderContent(blog.content) }} />
+            {blog.coverImage && (
+              <figure className="aspect-video overflow-hidden rounded-xl border border-outline-variant bg-surface-container">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={blog.coverImage}
+                  alt={blog.coverImageAlt || blog.title}
+                  fetchPriority="high"
+                  className="h-full w-full object-cover"
+                />
+              </figure>
+            )}
+
+            <div className="article-body max-w-prose" dangerouslySetInnerHTML={{ __html: renderContent(blog.content) }} />
 
             {blog.tags?.length > 0 && (
-              <div className="tags-row">
-                {blog.tags.map((tag) => <span key={tag} className="tag">#{tag}</span>)}
-              </div>
-            )}
-          </article>
-
-          <aside className="article-sidebar">
-            {related.length > 0 && (
-              <div>
-                <p className="section-head"><span>●</span> Related Articles</p>
-                {related.map((b) => (
-                  <Link key={b._id} href={`/Blog/${b.slug}`} className="related-card">
-                    {b.coverImage ? (
-                      <img src={b.coverImage} alt={b.title} className="related-thumb" />
-                    ) : (
-                      <div className="related-thumb-placeholder">🏏</div>
-                    )}
-                    <span className="related-title">{b.title}</span>
+              <div className="flex flex-wrap items-center gap-gutter-sm border-t border-outline-variant pt-gutter-lg">
+                <span className="eyebrow mr-gutter-xs uppercase text-on-surface-variant">Topics:</span>
+                {blog.tags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/search?q=${encodeURIComponent(tag)}`}
+                    className="inline-flex items-center rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs text-label-md text-on-surface-variant transition-colors duration-150 hover:bg-surface-container-low hover:text-on-surface"
+                  >
+                    {tag}
                   </Link>
                 ))}
               </div>
             )}
+
+            {blog.author && (
+              <div className="flex flex-col items-start gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-low p-gutter-lg sm:flex-row sm:items-center">
+                <AuthorAvatar name={blog.author} size="h-14 w-14" text="text-title-lg" />
+                <div className="flex flex-col gap-gutter-xs">
+                  <span className="text-title-md text-on-surface">{blog.author}</span>
+                  <p className="text-body-sm text-on-surface-variant">
+                    Writes for the SportsJira desk{blog.category ? ` on ${blog.category.toLowerCase()}` : ""}.
+                  </p>
+                </div>
+              </div>
+            )}
+          </article>
+
+          <aside className="flex flex-col gap-gutter-xl lg:sticky lg:top-24 lg:col-span-4">
+            {related.length > 0 && (
+              <section className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-container-lowest p-gutter-lg">
+                <RailHeader title="RELATED ARTICLES" dot="bg-secondary" />
+                <div className="flex flex-col divide-y divide-outline-variant">
+                  {related.map((b) => (
+                    <Link key={b._id || b.slug} href={articleHref(b)} className="group flex items-start gap-gutter-md py-gutter-md first:pt-0 last:pb-0">
+                      {b.coverImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={b.coverImage}
+                          alt=""
+                          loading="lazy"
+                          className="h-14 w-20 shrink-0 rounded-lg bg-surface-container object-cover"
+                        />
+                      ) : (
+                        <span className="h-14 w-20 shrink-0 rounded-lg bg-surface-container" aria-hidden="true" />
+                      )}
+                      <div className="flex min-w-0 flex-col gap-gutter-xs">
+                        <h3 className="line-clamp-3 font-headline text-title-md text-on-surface transition-colors duration-150 group-hover:text-primary">
+                          {b.title}
+                        </h3>
+                        {readTimeLabel(b) && <span className="eyebrow text-on-surface-variant">{readTimeLabel(b)}</span>}
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <NewsletterCard
+              eyebrow="SPORTSJIRA BRIEFING"
+              eyebrowClass="text-primary"
+              title="Never Miss a Transfer or Match Report"
+              description="Daily football, cricket, and badminton dispatches straight to your inbox."
+              source="article"
+            />
           </aside>
         </div>
       </div>

@@ -12,7 +12,7 @@ const initialForm = {
 };
 
 const fieldClass =
-  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100";
+  "mt-1.5 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-sm text-body-md text-on-surface outline-none transition-colors duration-150 focus:border-primary";
 
 export default function ContactForm() {
   const [form, setForm] = useState(initialForm);
@@ -62,16 +62,16 @@ export default function ContactForm() {
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-      <h2 className="text-xl font-bold text-slate-950">Send us a message</h2>
-      <p className="mt-1 text-sm leading-6 text-slate-600">Fields marked required must be completed.</p>
+    <section className="mt-gutter-xl rounded-xl border border-outline-variant bg-surface-container-lowest p-gutter-lg sm:p-gutter-xl">
+      <h2 className="font-headline text-headline-sm text-on-surface">Send us a message</h2>
+      <p className="mt-gutter-xs text-body-sm text-on-surface-variant">Fields marked required must be completed.</p>
 
-      {error && <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-      {success && <p role="status" className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{success}</p>}
+      {error && <p role="alert" className="mt-gutter-md rounded-lg bg-error-container px-gutter-md py-gutter-sm text-body-sm text-on-error-container">{error}</p>}
+      {success && <p role="status" className="mt-gutter-md rounded-lg bg-secondary-container px-gutter-md py-gutter-sm text-body-sm text-on-secondary-container">{success}</p>}
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-label-lg text-on-surface">
             Name <span aria-hidden="true">*</span>
             <input
               autoComplete="name"
@@ -83,7 +83,7 @@ export default function ContactForm() {
               className={fieldClass}
             />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-label-lg text-on-surface">
             Email <span aria-hidden="true">*</span>
             <input
               autoComplete="email"
@@ -98,8 +98,8 @@ export default function ContactForm() {
           </label>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-slate-700">
-            Subject <span className="font-normal text-slate-500">(optional)</span>
+          <label className="block text-label-lg text-on-surface">
+            Subject <span className="font-normal text-on-surface-variant">(optional)</span>
             <input
               maxLength={160}
               name="subject"
@@ -108,8 +108,8 @@ export default function ContactForm() {
               className={fieldClass}
             />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
-            Phone <span className="font-normal text-slate-500">(optional)</span>
+          <label className="block text-label-lg text-on-surface">
+            Phone <span className="font-normal text-on-surface-variant">(optional)</span>
             <input
               autoComplete="tel"
               maxLength={40}
@@ -121,7 +121,7 @@ export default function ContactForm() {
             />
           </label>
         </div>
-        <label className="block text-sm font-medium text-slate-700">
+        <label className="block text-label-lg text-on-surface">
           Message <span aria-hidden="true">*</span>
           <textarea
             maxLength={5000}
@@ -136,7 +136,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-emerald-800 px-5 py-3 font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg bg-primary px-gutter-lg py-gutter-sm text-label-lg text-on-primary transition-colors duration-150 hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Sending…" : "Send message"}
         </button>

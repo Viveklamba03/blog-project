@@ -1,6 +1,9 @@
 import "./globals.css";
+import { Faustina, Instrument_Sans, Red_Hat_Mono } from "next/font/google";
 import Header from "@/Components/Header";
-import Link from "next/link";
+import Footer from "@/Components/Footer";
+import ClarityAnalytics from "@/Components/ClarityAnalytics";
+import GoogleTagManager, { GoogleTagManagerNoScript } from "@/Components/GoogleTagManager";
 import {
   organizationId,
   serializeJsonLd,
@@ -10,6 +13,32 @@ import {
   siteUrl,
   websiteId,
 } from "@/lib/site";
+
+const faustina = Faustina({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-faustina",
+  display: "swap",
+});
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-instrument-sans",
+  display: "swap",
+});
+
+const redHatMono = Red_Hat_Mono({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-red-hat-mono",
+  display: "swap",
+});
+
+export const viewport = {
+  themeColor: "#FAF9F5",
+};
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -103,58 +132,26 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="en">
-      <body className="bg-[#f7f5f0] text-gray-900">
+    <html lang="en" className={`${faustina.variable} ${instrumentSans.variable} ${redHatMono.variable}`}>
+      <body className="flex min-h-screen flex-col bg-surface font-body text-on-surface antialiased">
+        <GoogleTagManagerNoScript />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
         />
-
-        {/* Header */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary"
+        >
+          Skip to content
+        </a>
         <Header />
-
-        {/* Main Content */}
-        <main className="min-h-screen">
+        <main id="main-content" className="flex-1">
           {children}
         </main>
-
-        {/* Footer */}
-        <footer className="bg-white border-t border-gray-200 mt-16">
-          <div className="max-w-6xl mx-auto px-6 py-10">
-
-            {/* Top Row */}
-            <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-
-              {/* Brand */}
-              <div className="text-center md:text-left">
-                <h2 className="text-xl font-extrabold tracking-tight font-serif">
-                  SportsJira
-                </h2>
-                <p className="text-sm text-gray-500 mt-1">
-                  Stories. Analysis. Cricket.
-                </p>
-              </div>
-
-              {/* Navigation */}
-              <nav aria-label="Footer navigation" className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm font-semibold text-gray-600">
-                <Link href="/" className="hover:text-green-700">Home</Link>
-                <Link href="/?category=Cricket" className="hover:text-green-700">Cricket</Link>
-                <Link href="/about-us" className="hover:text-green-700">About us</Link>
-                <Link href="/contact" className="hover:text-green-700">Contact us</Link>
-                <Link href="/terms" className="hover:text-green-700">Terms</Link>
-                <Link href="/privacy-policy" className="hover:text-green-700">Privacy</Link>
-              </nav>
-
-            </div>
-
-            {/* Divider */}
-            <div className="border-t border-gray-200 mt-8 pt-6 text-center text-xs text-gray-400">
-              © {new Date().getFullYear()} SportsJira. All rights reserved.
-            </div>
-
-          </div>
-        </footer>
-
+        <Footer />
+        <GoogleTagManager />
+        <ClarityAnalytics />
       </body>
     </html>
   );

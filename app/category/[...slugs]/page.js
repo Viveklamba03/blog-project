@@ -3,6 +3,8 @@ import { getBlogs, getCategories } from "@/lib/api";
 import { serializeJsonLd, siteName, siteUrl, websiteId } from "@/lib/site";
 import { notFound, redirect } from "next/navigation";
 import BlogPagination from "@/Components/BlogPagination";
+import NewsletterCard from "@/Components/NewsletterCard";
+import { EmptyState, SectionHeader, StoryCard } from "@/Components/Stories";
 
 export const revalidate = 60;
 
@@ -146,8 +148,11 @@ export default async function CategoryPage({ params, searchParams }) {
     },
   ];
 
+  const chip =
+    "inline-flex items-center rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-md py-gutter-xs text-label-md text-on-surface-variant transition-colors duration-150 hover:bg-surface-container-low hover:text-on-surface";
+
   return (
-    <section className="mx-auto min-h-[60vh] max-w-6xl px-5 py-12 sm:px-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-section px-gutter-md py-gutter-xl sm:px-gutter-lg lg:px-page-margin">
       {structuredData.map((data) => (
         <script
           key={data["@type"]}
@@ -155,53 +160,61 @@ export default async function CategoryPage({ params, searchParams }) {
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
         />
       ))}
-      <nav aria-label="Breadcrumb" className="mb-5 text-sm text-slate-500">
-        <Link href="/" className="hover:text-emerald-800">Home</Link>
-        <span className="px-2">/</span>
-        {subcategory && (
-          <>
-            <Link href={`/category/${category.slug}`} className="hover:text-emerald-800">{category.name}</Link>
-            <span className="px-2">/</span>
-          </>
-        )}
-        <span aria-current="page" className="text-slate-800">{current.name}</span>
-      </nav>
-      <header className="max-w-3xl border-b border-slate-200 pb-7">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-800">{subcategory ? category.name : siteName}</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-950">{current.name}</h1>
-        <p className="mt-3 text-lg leading-7 text-slate-600">{current.description || `The latest ${current.name.toLowerCase()} cricket stories and expert analysis.`}</p>
-      </header>
 
-      {subcategory ? (
-        <Link href={`/category/${category.slug}`} className="mt-5 inline-block text-sm font-semibold text-emerald-800 hover:underline">← All {category.name}</Link>
-      ) : (
-        <nav aria-label={`${category.name} subcategories`} className="mt-5 flex flex-wrap gap-2">
-          {children.map((child) => (
-            <Link key={child._id} href={`/category/${category.slug}/${child.slug}`} className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-emerald-700 hover:text-emerald-800">{child.name}</Link>
-          ))}
+      <section className="flex flex-col gap-gutter-md border-b border-outline-variant pb-gutter-lg">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-gutter-sm text-body-sm text-on-surface-variant">
+          <Link href="/" className="hover:text-on-surface">Home</Link>
+          <span aria-hidden="true">›</span>
+          {subcategory && (
+            <>
+              <Link href={`/category/${category.slug}`} className="hover:text-on-surface">{category.name}</Link>
+              <span aria-hidden="true">›</span>
+            </>
+          )}
+          <span aria-current="page" className="text-on-surface">{current.name}</span>
         </nav>
-      )}
-
-      {articles.length === 0 ? (
-        <p className="py-14 text-slate-600">No published articles in this category yet.</p>
-      ) : (
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article) => (
-            <article key={article._id} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <Link href={`/Blog/${article.slug}`} className="block">
-                {article.coverImage && <img src={article.coverImage} alt={article.coverImageAlt || article.title} className="h-48 w-full object-cover" />}
-                <div className="p-5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">{article.subcategory || article.category}</p>
-                  <h2 className="mt-2 text-xl font-bold leading-snug text-slate-950">{article.title}</h2>
-                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-600">{article.excerpt}</p>
-                  <p className="mt-4 text-xs text-slate-500">{article.author} · {article.createdAt ? new Date(article.createdAt).toLocaleDateString("en-IN") : ""}</p>
-                </div>
-              </Link>
-            </article>
-          ))}
+        <div className="flex flex-col justify-between gap-gutter-md md:flex-row md:items-end">
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="eyebrow uppercase text-secondary">{subcategory ? category.name.toUpperCase() : "SPORTSJIRA COVERAGE"}</span>
+            <h1 className="text-balance font-headline text-headline-lg-mobile text-on-surface md:text-headline-lg">{current.name}</h1>
+          </div>
+          <p className="max-w-sm text-body-sm text-on-surface-variant">
+            {current.description || `The latest ${current.name.toLowerCase()} stories and expert analysis.`}
+          </p>
         </div>
-      )}
-      <BlogPagination basePath={basePath} currentPage={page} totalPages={totalPages} />
-    </section>
+        {subcategory ? (
+          <Link href={`/category/${category.slug}`} className="text-label-lg text-secondary hover:underline">
+            ← All {category.name}
+          </Link>
+        ) : (
+          children.length > 0 && (
+            <nav aria-label={`${category.name} subcategories`} className="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+              {children.map((child) => (
+                <Link key={child._id} href={`/category/${category.slug}/${child.slug}`} className={chip}>{child.name}</Link>
+              ))}
+            </nav>
+          )
+        )}
+      </section>
+
+      <section className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+        <div className="flex flex-col gap-gutter-lg lg:col-span-8">
+          <SectionHeader title="Latest Stories" aside={`PAGE ${page} OF ${totalPages}`} />
+          {articles.length === 0 ? (
+            <EmptyState title="No published articles in this category yet" />
+          ) : (
+            <div className="grid grid-cols-1 items-stretch gap-gutter-lg sm:grid-cols-2">
+              {articles.map((article) => (
+                <StoryCard key={article._id} blog={article} headingLevel="h2" />
+              ))}
+            </div>
+          )}
+          <BlogPagination basePath={basePath} currentPage={page} totalPages={totalPages} />
+        </div>
+        <aside className="lg:sticky lg:top-24 lg:col-span-4">
+          <NewsletterCard id="newsletter" source="category" />
+        </aside>
+      </section>
+    </div>
   );
 }

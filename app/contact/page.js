@@ -9,19 +9,19 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto min-h-[60vh] max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
-      <header className="border-b border-slate-200 pb-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-800">Contact</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">Get in touch</h1>
-        <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-600">
+    <div className="mx-auto w-full max-w-4xl px-gutter-md py-gutter-xl sm:px-gutter-lg lg:px-page-margin">
+      <header className="flex flex-col gap-gutter-sm border-b border-outline-variant pb-gutter-lg">
+        <p className="eyebrow uppercase text-secondary">Contact</p>
+        <h1 className="font-headline text-headline-lg-mobile text-on-surface md:text-display-lg">Get in touch</h1>
+        <p className="max-w-prose text-body-lg text-on-surface-variant">
           Send us feedback, factual corrections, or questions about SportsJira.
         </p>
       </header>
       <ContactForm />
-      <div className="mt-10 border-t border-slate-200 pt-6">
-        <h2 className="text-lg font-bold text-slate-900">Privacy and site questions</h2>
-        <p className="mt-2 leading-7 text-slate-700">
-          Read our <Link href="/privacy-policy" className="font-semibold text-emerald-800 underline underline-offset-4">Privacy Policy</Link> to learn how information submitted through this form is handled.
+      <div className="mt-gutter-xl border-t border-outline-variant pt-gutter-lg">
+        <h2 className="font-headline text-headline-sm text-on-surface">Privacy and site questions</h2>
+        <p className="mt-gutter-sm text-body-md text-on-surface">
+          Read our <Link href="/privacy-policy" className="font-semibold text-primary underline underline-offset-4">Privacy Policy</Link> to learn how information submitted through this form is handled.
         </p>
       </div>
     </div>
